@@ -1,0 +1,315 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Aplicativo de organização e controle financeiro pessoal" />
+  <title>Finanças+ — Controle Financeiro Pessoal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- ======= MENU LATERAL (PC) ======= -->
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-logo">₿</div>
+        <div>
+          <strong>Finanças+</strong>
+          <span>Controle pessoal</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-target="dashboard"><span>🏠</span> Dashboard</button>
+        <button class="nav-item" data-target="gastos"><span>💸</span> Gastos</button>
+        <button class="nav-item" data-target="nubank"><span>💳</span> Nubank</button>
+        <button class="nav-item" data-target="magalu"><span>🛒</span> Magalu</button>
+        <button class="nav-item" data-target="parcelamentos"><span>📦</span> Parcelamentos</button>
+        <button class="nav-item" data-target="faturas"><span>🧾</span> Faturas</button>
+        <button class="nav-item" data-target="planejamento"><span>🎯</span> Planejamento</button>
+        <button class="nav-item" data-target="relatorios"><span>📊</span> Relatórios</button>
+        <button class="nav-item" data-target="assistente"><span>🤖</span> Assistente IA</button>
+        <button class="nav-item" data-target="config"><span>⚙️</span> Configurações</button>
+      </nav>
+    </aside>
+
+    <!-- ======= PANEL PRINCIPAL ======= -->
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <p class="eyebrow" id="topMonthLabel">Agosto 2026</p>
+          <h1 id="topGreeting">Olá! 👋 Controle suas finanças</h1>
+        </div>
+        <div class="month-nav">
+          <button id="prevMonth" class="icon-btn" title="Mês anterior">←</button>
+          <button id="monthPicker" class="month-picker" title="Selecionar mês"></button>
+          <button id="nextMonth" class="icon-btn" title="Próximo mês">→</button>
+        </div>
+        <div class="topbar-right">
+          <div class="search-box">
+            <span>🔎</span>
+            <input id="searchInput" type="search" placeholder="Buscar gastos..." />
+          </div>
+          <button id="togglePrivacy" class="icon-btn" title="Modo privacidade">👁️</button>
+          <button id="toggleTheme" class="icon-btn" title="Alternar tema">🌓</button>
+        </div>
+        <button id="addExpenseBtn" class="add-float" title="Adicionar gasto">＋</button>
+      </header>
+
+      <div id="monthQuick" class="month-quick hidden"></div>
+
+      <!-- ============ DASHBOARD ============ -->
+      <section class="panel active" id="dashboard">
+        <div class="section-head">
+          <div>
+            <h2>Dashboard</h2>
+            <p>Visão geral do seu mês em um só lugar.</p>
+          </div>
+          <button class="btn primary" data-mode="gasto">＋ Adicionar gasto</button>
+        </div>
+
+        <div class="balance-banner">
+          <div class="balance-info">
+            <span>Saldo da conta</span>
+            <strong id="dashBalance">R$0,00</strong>
+            <p class="hint" id="dashBalanceHint">Saldo inicial + entradas − gastos − faturas pagas do mês.</p>
+          </div>
+          <div class="balance-actions">
+            <button class="btn ghost" id="updateBalanceBtn">✏️ Definir saldo inicial</button>
+            <button class="btn ghost" data-mode="entrada">＋ Nova entrada</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><span>Total gasto no mês</span><strong id="dashTotalMonth">R$0,00</strong></article>
+          <article class="stat-card"><span>Compras no cartão</span><strong id="dashCardMonth">R$0,00</strong></article>
+          <article class="stat-card"><span>Total pago</span><strong id="dashPaidMonth">R$0,00</strong></article>
+          <article class="stat-card"><span>Total pendente</span><strong id="dashPendingMonth">R$0,00</strong></article>
+          <article class="stat-card accent"><span>Ainda posso gastar</span><strong id="dashCanSpend">R$0,00</strong></article>
+        </div>
+
+        <div class="cards-grid" id="dashCards"></div>
+
+        <div class="card-block">
+          <div class="card-block-head"><h3>🚨 Alertas</h3></div>
+          <ul id="alertList" class="events-list"></ul>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card"><h3>📊 Gastos por categoria</h3><div id="categoryChart" class="chart-area"></div></div>
+          <div class="chart-card"><h3>📈 Evolução mensal</h3><div id="evolutionChart" class="chart-area"></div></div>
+          <div class="chart-card"><h3>💳 Faturas dos cartões</h3><div id="cardChart" class="chart-area"></div></div>
+          <div class="chart-card"><h3>🛍️ Entradas x Saídas</h3><div id="flowChart" class="chart-area"></div></div>
+        </div>
+
+        <div class="card-block">
+          <div class="card-block-head"><h3>📝 Resumo do mês</h3></div>
+          <div id="monthSummary" class="summary-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============ GASTOS ============ -->
+      <section class="panel" id="gastos">
+        <div class="section-head">
+          <div><h2>Gastos</h2><p>Despesas e entradas do mês selecionado.</p></div>
+          <button class="btn primary" data-mode="gasto">＋ Adicionar gasto</button>
+        </div>
+        <div class="filter-bar">
+          <input id="filterSearch" class="input" type="search" placeholder="Buscar por nome..." />
+          <select id="filterType" class="input"><option value="">Todos tipos</option><option value="gasto">Gastos</option><option value="entrada">Entradas</option></select>
+          <select id="filterCategory" class="input"><option value="">Todas categorias</option></select>
+          <select id="filterMethod" class="input"><option value="">Todas formas</option><option>Dinheiro</option><option>Conta</option><option>Nubank</option><option>Magalu</option></select>
+          <select id="filterStatus" class="input"><option value="">Todos status</option><option value="paid">Pagas</option><option value="pending">Pendentes</option><option value="parceled">Parceladas</option></select>
+          <input id="filterMin" class="input" type="number" placeholder="Valor mín." min="0" step="0.01" />
+          <input id="filterMax" class="input" type="number" placeholder="Valor máx." min="0" step="0.01" />
+          <button class="btn ghost" id="clearFilters">Limpar</button>
+        </div>
+        <div id="expenseList" class="expense-list"></div>
+      </section>
+
+      <!-- ============ NUBANK ============ -->
+      <section class="panel" id="nubank">
+        <div class="section-head"><div><h2>Cartão Nubank</h2><p>Seus gastos no cartão roxinho.</p></div></div>
+        <div class="card-detail" id="nubankDetail"></div>
+        <div class="section-head small-head">
+          <h3>Compras da fatura atual</h3>
+          <button class="btn primary" data-card="nubank">＋ Comprar no cartão</button>
+        </div>
+        <div id="nubankList" class="expense-list"></div>
+      </section>
+
+      <!-- ============ MAGALU ============ -->
+      <section class="panel" id="magalu">
+        <div class="section-head"><div><h2>Cartão Magalu</h2><p>Seus gastos no cartão Magalu.</p></div></div>
+        <div class="card-detail" id="magaluDetail"></div>
+        <div class="section-head small-head">
+          <h3>Compras da fatura atual</h3>
+          <button class="btn primary" data-card="magalu">＋ Comprar no cartão</button>
+        </div>
+        <div id="magaluList" class="expense-list"></div>
+      </section>
+
+      <!-- ============ PARCELAMENTOS ============ -->
+      <section class="panel" id="parcelamentos">
+        <div class="section-head"><div><h2>Parcelamentos</h2><p>Compras parceladas e compromissos futuros.</p></div></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>Parcelamentos ativos</span><strong id="parcelActive">0</strong></article>
+          <article class="stat-card accent"><span>Total de parcelas futuras</span><strong id="parcelFuture">R$0,00</strong></article>
+          <article class="stat-card"><span>Fim do comprometimento</span><strong id="parcelLastMonth">—</strong></article>
+        </div>
+        <div class="card-block">
+          <div class="card-block-head"><h3>Compras parceladas</h3></div>
+          <p class="hint">📦 <strong>Comprometimento futuro:</strong> soma de todas as parcelas que ainda vão vencer nos próximos meses.</p>
+          <div id="installmentGrid" class="installment-grid"></div>
+        </div>
+      </section>
+
+      <!-- ============ FATURAS ============ -->
+      <section class="panel" id="faturas">
+        <div class="section-head"><div><h2>Minhas Faturas</h2><p>Controle das faturas de cada cartão por mês.</p></div></div>
+        <div class="card-block"><div class="card-block-head"><h3>💳 Nubank</h3></div><div id="faturaNubank" class="invoice-block"></div></div>
+        <div class="card-block"><div class="card-block-head"><h3>🛒 Magalu</h3></div><div id="faturaMagalu" class="invoice-block"></div></div>
+        <div class="card-block"><div class="card-block-head"><h3>Faturas futuras (comprometimento)</h3></div><div id="futureInvoices" class="invoice-block"></div></div>
+      </section>
+
+      <!-- ============ PLANEJAMENTO ============ -->
+      <section class="panel" id="planejamento">
+        <div class="section-head"><div><h2>Planejamento do Mês</h2><p>Defina quanto vai receber e quanto pretende gastar.</p></div></div>
+        <form id="planForm" class="form-grid plan-grid">
+          <label>💰 Quanto vou receber<input id="planIncome" type="number" min="0" step="0.01" required placeholder="Ex: 3000" /></label>
+          <label>🏦 Quero guardar<input id="planSave" type="number" min="0" step="0.01" placeholder="Ex: 500" /></label>
+          <label>💸 Posso gastar no total<input id="planTotalSpend" type="number" min="0" step="0.01" placeholder="Ex: 2500" /></label>
+          <label>🍔 Lazer<input id="planLazer" type="number" min="0" step="0.01" placeholder="Ex: 200" /></label>
+          <label>🍎 Alimentação<input id="planFood" type="number" min="0" step="0.01" placeholder="Ex: 400" /></label>
+          <label>📦 Outras categorias<input id="planOthers" type="number" min="0" step="0.01" placeholder="Ex: 1500" /></label>
+          <div class="form-actions full-width"><button type="submit" class="btn primary">Salvar planejamento</button></div>
+        </form>
+        <div class="card-block"><div class="card-block-head"><h3>Planejado x Realizado</h3></div><div id="planComparison" class="plan-compare"></div></div>
+      </section>
+
+      <!-- ============ RELATÓRIOS ============ -->
+      <section class="panel" id="relatorios">
+        <div class="section-head"><div><h2>Relatórios</h2><p>Resumo e análise por período.</p></div></div>
+        <div class="report-buttons">
+          <button class="btn pill active-per" data-period="month">Este mês</button>
+          <button class="btn pill" data-period="prev">Mês anterior</button>
+          <button class="btn pill" data-period="year">Acumulado do ano</button>
+        </div>
+        <div class="stats-grid" id="reportStatsTop"></div>
+        <div class="card-block"><div class="card-block-head"><h3>📊 Gastos por categoria</h3></div><div id="reportCategoryChart" class="chart-area"></div></div>
+        <div class="card-block"><div class="card-block-head"><h3>📝 Resumo detalhado</h3></div><div id="reportDetails" class="summary-grid"></div></div>
+        <div class="report-actions">
+          <button class="btn ghost" id="exportJson">⬇ Exportar JSON</button>
+          <button class="btn ghost" id="exportCsv">⬇ Exportar CSV</button>
+        </div>
+      </section>
+
+      <!-- ============ ASSISTENTE IA ============ -->
+      <section class="panel" id="assistente">
+        <div class="section-head"><div><h2>🤖 Assistente Financeiro</h2><p>Análise automática com recomendações práticas.</p></div></div>
+        <div id="aiAnalysis" class="ai-box"></div>
+        <div class="ai-actions"><button class="btn primary" id="refreshAi">🔄 Gerar nova análise</button></div>
+        <div class="hint-block">
+          <strong>ℹ️ Sobre a IA:</strong>
+          <p>A análise padrão é feita <b>localmente</b> (sem internet). Para IA em nuvem, adicione sua chave em <b>Configurações</b>. Nenhuma chave é embutida no código e seus dados nunca são enviados sem sua permissão.</p>
+        </div>
+      </section>
+
+      <!-- ============ CONFIGURAÇÕES ============ -->
+      <section class="panel" id="config">
+        <div class="section-head"><div><h2>Configurações</h2><p>Personalize o aplicativo e gerencie seus dados.</p></div></div>
+        <form id="settingsForm" class="form-grid">
+          <label>👤 Seu nome<input id="setName" type="text" placeholder="Seu nome" /></label>
+          <label>💵 Renda/salário mensal<input id="setSalary" type="number" min="0" step="0.01" /></label>
+          <label>💳 Limite Nubank<input id="setNubankLimit" type="number" min="0" step="0.01" /></label>
+          <label>💳 Limite Magalu<input id="setMagaluLimit" type="number" min="0" step="0.01" /></label>
+          <label>📅 Vencimento Nubank (dia)<input id="setNubankDue" type="number" min="1" max="28" /></label>
+          <label>📅 Fechamento Nubank (dia)<input id="setNubankClose" type="number" min="1" max="28" /></label>
+          <label>📅 Vencimento Magalu (dia)<input id="setMagaluDue" type="number" min="1" max="28" /></label>
+          <label>📅 Fechamento Magalu (dia)<input id="setMagaluClose" type="number" min="1" max="28" /></label>
+          <label>🏦 Meta de economia mensal<input id="setSavingsGoal" type="number" min="0" step="0.01" /></label>
+          <div class="form-actions full-width"><button type="submit" class="btn primary">Salvar configurações</button></div>
+        </form>
+
+        <div class="card-block">
+          <div class="card-block-head"><h3>🎨 Aparência</h3></div>
+          <button class="btn ghost" id="toggleTheme2">🌓 Alternar tema claro/escuro</button>
+        </div>
+
+        <div class="card-block">
+          <div class="card-block-head"><h3>🤖 API de IA (opcional)</h3></div>
+          <label class="field-label">🔑 Chave da API (fica apenas neste navegador)<input id="setApiKey" class="input" type="password" placeholder="Cole sua chave (ex: sk-...)" /></label>
+          <p class="hint">A chave é salva apenas no seu navegador (LocalStorage) e usada somente quando você clicar em "Gerar análise com IA". Nenhuma chave é embutida no código.</p>
+        </div>
+
+        <div class="card-block">
+          <div class="card-block-head"><h3>💾 Dados</h3></div>
+          <p class="hint">Todos os dados ficam salvos no navegador. Exporte para backup ou para transferir entre computadores.</p>
+          <div class="report-actions">
+            <button class="btn ghost" id="exportData">⬇ Exportar JSON</button>
+            <label class="btn ghost upload"><span>⬆ Importar JSON</span><input type="file" id="importData" accept=".json,application/json" /></label>
+            <button class="btn danger" id="clearData">🗑 Limpar todos os dados</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer"><p>Finanças+ — controle financeiro pessoal. Dados salvos localmente no seu navegador.</p></footer>
+    </main>
+  </div>
+
+  <!-- ======= MENU INFERIOR (CELULAR) ======= -->
+  <nav class="bottom-nav">
+    <button class="bottom-item active" data-target="dashboard"><span>🏠</span>Início</button>
+    <button class="bottom-item" data-target="gastos"><span>💸</span>Gastos</button>
+    <button class="bottom-item" data-target="faturas"><span>🧾</span>Faturas</button>
+    <button class="bottom-item" data-target="relatorios"><span>📊</span>Relatórios</button>
+    <button class="bottom-item" data-target="config"><span>⚙️</span>Ajustes</button>
+  </nav>
+
+  <!-- ======= MODAL ======= -->
+  <div id="modalOverlay" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Adicionar registro</h3>
+        <button id="modalClose" class="icon-btn">✕</button>
+      </div>
+      <form id="gastoForm" class="modal-form">
+        <input type="hidden" id="gastoId" />
+        <input type="hidden" id="gastoType" value="gasto" />
+        <input type="hidden" id="gastoMode" value="manual" />
+        <input type="hidden" id="gastoCard" value="" />
+
+        <label class="field-label">✏️ Descrição<input id="gastoDesc" class="input" type="text" required placeholder="Ex: Mercado do mês" /></label>
+        <label class="field-label">💵 Valor<input id="gastoValue" class="input" type="number" min="0" step="0.01" required placeholder="0,00" /></label>
+        <label class="field-label">📅 Data<input id="gastoDate" class="input" type="date" required /></label>
+        <label class="field-label">🗂 Categoria<select id="gastoCategory" class="input"></select></label>
+        <label class="field-label">💳 Forma de pagamento<select id="gastoMethod" class="input"><option>Dinheiro</option><option>Conta</option><option>Nubank</option><option>Magalu</option></select></label>
+
+        <label class="field-label checkbox"><input type="checkbox" id="gastoParcelado" /><span>Compra parcelada?</span></label>
+
+        <div id="parcelFields" class="parcel-fields hidden">
+          <div class="two-col">
+            <label class="field-label">🔢 Quantidade de parcelas<input id="gastoParcelCount" class="input" type="number" min="1" max="48" value="1" /></label>
+            <label class="field-label">🔢 Parcela atual<input id="gastoCurrentParcel" class="input" type="number" min="1" value="1" /></label>
+          </div>
+          <div id="parcelPreview" class="parcel-preview"></div>
+        </div>
+
+        <label class="field-label">📆 Data de vencimento<input id="gastoDueDate" class="input" type="date" /></label>
+        <label class="field-label">📝 Observação<textarea id="gastoNotes" class="input" rows="2" placeholder="Detalhes adicionais..."></textarea></label>
+
+        <div id="autoHint" class="auto-hint hidden"></div>
+
+        <div class="form-actions full-width">
+          <button type="submit" class="btn primary" id="gastoSubmit">Salvar</button>
+          <button type="button" class="btn ghost" id="gastoCancel">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
